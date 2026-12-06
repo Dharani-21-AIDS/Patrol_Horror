@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patrol Horror</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+
+        <h1>PATROL HORROR</h1>
+        <p class="subtitle">Learn the creature's movement. Survive the night.</p>
+
+        <div class="game-info">
+            <span>LEVEL: <b id="level">1</b></span>
+            <span>SCORE: <b id="score">0</b></span>
+            <span>TIME: <b id="timer">60</b></span>
+        </div>
+<div id="startScreen" class="start-screen">
+
+    <h1>PATROL HORROR</h1>
+
+    <p>Something is watching you...</p>
+
+    <h2>ARE YOU READY?</h2>
+
+    <p>Learn the creature's movement.
+       Survive the night.</p>
+
+    <button id="startBtn">START GAME</button>
+
+</div>
+        <canvas id="gameCanvas" width="800" height="500">
+        </canvas>
+
+        <p class="controls">
+            CONTROLS: Use W A S D or Arrow Keys to Move
+        </p>
+
+        <button id="restartBtn">RESTART GAME</button>
+
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

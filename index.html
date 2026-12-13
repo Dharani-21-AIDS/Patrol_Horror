@@ -9,41 +9,90 @@
 </head>
 <body>
 
-    <div class="game-container">
+    <!-- HOME PAGE -->
+    <div id="startScreen" class="home-page">
+
+        <header class="navbar">
+            <h1>PATROL HORROR</h1>
+            <span>2D SURVIVAL EXPERIENCE</span>
+        </header>
+
+        <main class="hero">
+            <p class="tagline">WELCOME TO YOUR WORST NIGHTMARE</p>
+
+            <h2>THE NIGHT<br>IS WATCHING.</h2>
+
+            <p class="description">
+                A dark world. A dangerous creature.
+                One mission. Find the exit and survive.
+            </p>
+
+            <button id="startBtn" class="start-button">
+                START GAME
+            </button>
+            <button id="homeQuitBtn">QUIT GAME</button>
+
+            <p class="warning">CAN YOU ESCAPE THE DARKNESS?</p>
+        </main>
+
+      <!-- LEVEL SELECTION SCREEN -->
+<div id="levelScreen" style="display:none;">
+
+    <h2>SELECT YOUR LEVEL</h2>
+
+    <div class="missions">
+
+        <div class="mission-card" id="mission1">
+            <span>LEVEL 01</span>
+            <h3>THE FIRST ESCAPE</h3>
+            <p>Escape the patrol creature and reach the exit.</p>
+            <b>PLAY LEVEL 1</b>
+        </div>
+
+        <div class="mission-card" id="mission2">
+            <span>LEVEL 02</span>
+            <h3>THE DARK CORRIDOR</h3>
+            <p>Cross dangerous obstacles and survive.</p>
+            <b>PLAY LEVEL 2</b>
+        </div>
+
+    </div>
+
+</div>
+
+        <footer>
+            PATROL HORROR | ENTER IF YOU DARE
+        </footer>
+
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="game-container" id="gameArea" style="display:none;">
 
         <h1>PATROL HORROR</h1>
-        <p class="subtitle">Learn the creature's movement. Survive the night.</p>
 
         <div class="game-info">
             <span>LEVEL: <b id="level">1</b></span>
             <span>SCORE: <b id="score">0</b></span>
             <span>TIME: <b id="timer">60</b></span>
         </div>
-<div id="startScreen" class="start-screen">
 
-    <h1>PATROL HORROR</h1>
-
-    <p>Something is watching you...</p>
-
-    <h2>ARE YOU READY?</h2>
-
-    <p>Learn the creature's movement.
-       Survive the night.</p>
-
-    <button id="startBtn">START GAME</button>
-
-</div>
-        <canvas id="gameCanvas" width="800" height="500">
-        </canvas>
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
 
         <p class="controls">
             CONTROLS: Use W A S D or Arrow Keys to Move
         </p>
 
         <button id="restartBtn">RESTART GAME</button>
+        <div class="game-navigation">
+    <button id="homeBtn">HOME</button>
+    <button id="levelsBtn">LEVELS</button>
+    <button id="quitGameBtn">QUIT GAME</button>
+</div>
 
     </div>
 
     <script src="game.js"></script>
+
 </body>
 </html>

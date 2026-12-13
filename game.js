@@ -53,6 +53,8 @@ function resetGame() {
 
     monster.x = 300;
     monster.y = 250;
+    monster.mode = "patrol";
+    patrolIndex = 0;
     monster.speed = 2.5;
     monster.direction = 1;
 
@@ -83,7 +85,8 @@ function startLevel2() {
 
     monster.x = 350;
     monster.y = 250;
-
+    monster.mode = "patrol";
+    patrolIndex = 0;
     patrolIndex = 0;
 
     timeLeft = 60;
@@ -145,9 +148,16 @@ function drawMonster() {
 
     ctx.fillStyle = "#ff4444";
     ctx.font = "14px Arial";
+    if (monster.mode === "chase") {
+    ctx.fillStyle = "red";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("CHASING YOU!", monster.x - 48, monster.y - 30);
+} else {
+    ctx.fillStyle = "#ff4444";
+    ctx.font = "14px Arial";
     ctx.fillText("MONSTER", monster.x - 30, monster.y - 27);
 }
-
+}
 function drawObstacles() {
     obstacles.forEach((obstacle, index) => {
         ctx.fillStyle = "#777777";
@@ -191,45 +201,75 @@ function updatePlayer() {
     }
 }
 
+
 function updateMonster() {
-   
-    let patrolPoints;
 
-    if (level === 1) {
-        patrolPoints = [
-            { x: 300, y: 250 },
-            { x: 650, y: 250 },
-            { x: 650, y: 100 },
-            { x: 300, y: 100 }
-        ];
-    } else {
-        patrolPoints = [
-            { x: 350, y: 250 },
-            { x: 650, y: 250 },
-            { x: 650, y: 400 },
-            { x: 350, y: 400 },
-            { x: 350, y: 100 },
-            { x: 650, y: 100 }
-        ];
-    }
-
-    monster.speed = level === 1 ? 2 : 3;
-
-    let target = patrolPoints[patrolIndex];
-
-    let dx = target.x - monster.x;
-    let dy = target.y - monster.y;
+    let dx = player.x - monster.x;
+    let dy = player.y - monster.y;
 
     let distance = Math.sqrt(dx * dx + dy * dy);
 
-    if (distance < monster.speed) {
-        monster.x = target.x;
-        monster.y = target.y;
+    // Monster detects player
+    if (distance < 230) {
+        monster.mode = "chase";
+    }
 
-        patrolIndex = (patrolIndex + 1) % patrolPoints.length;
-    } else {
-        monster.x += (dx / distance) * monster.speed;
-        monster.y += (dy / distance) * monster.speed;
+    // Player escapes detection range
+    if (distance > 320) {
+        monster.mode = "patrol";
+    }
+
+    // CHASE MODE
+    if (monster.mode === "chase") {
+
+        monster.speed = level === 1 ? 2.7 : 3.2;
+
+        if (distance > 0) {
+            monster.x += (dx / distance) * monster.speed;
+            monster.y += (dy / distance) * monster.speed;
+        }
+
+    } 
+    
+    // PATROL MODE
+    else {
+
+        monster.speed = 1.5;
+
+        let patrolPoints = level === 1
+            ? [
+                { x: 300, y: 250 },
+                { x: 650, y: 250 },
+                { x: 650, y: 100 },
+                { x: 300, y: 100 }
+            ]
+            : [
+                { x: 350, y: 250 },
+                { x: 650, y: 250 },
+                { x: 650, y: 400 },
+                { x: 350, y: 400 },
+                { x: 350, y: 100 },
+                { x: 650, y: 100 }
+            ];
+
+        let target = patrolPoints[patrolIndex];
+
+        let px = target.x - monster.x;
+        let py = target.y - monster.y;
+
+        let patrolDistance = Math.sqrt(px * px + py * py);
+
+        if (patrolDistance < 3) {
+
+            patrolIndex =
+                (patrolIndex + 1) % patrolPoints.length;
+
+        } else {
+
+            monster.x += (px / patrolDistance) * monster.speed;
+            monster.y += (py / patrolDistance) * monster.speed;
+
+        }
     }
 }
 
@@ -376,21 +416,167 @@ document.addEventListener("keyup", function(event) {
     keys[event.key.toLowerCase()] = false;
 });
 
-restartBtn.addEventListener("click", resetGame);
-startBtn.addEventListener("click", function() {
-    startScreen.style.display = "none";
-
+restartBtn.addEventListener("click", function() {
     resetGame();
-
-    gameOver = false;
-    gameWon = false;
 });
+
+startBtn.addEventListener("click", function() {
+
+    document.querySelector(".navbar").style.display = "none";
+
+    document.querySelector(".hero").style.display = "none";
+
+    document.querySelector("footer").style.display = "none";
+
+    document.getElementById("levelScreen").style.display = "block";
+
+});
+
 resetGame();
-requestAnimationFrame(gameLoop);
-  resetGame();
 
 gameOver = true;
 
-startScreen.style.display = "flex";
+requestAnimationFrame(gameLoop);
+document.getElementById("mission1").addEventListener("click", function() {
+    document.getElementById("levelScreen").style.display = "none";
+    document.getElementById("gameArea").style.display = "block";
 
-requestAnimationFrame(gameLoop);  
+    gameOver = false;
+    gameWon = false;
+    resetGame();
+});
+
+document.getElementById("mission2").addEventListener("click", function() {
+    document.getElementById("levelScreen").style.display = "none";
+    document.getElementById("gameArea").style.display = "block";
+
+    gameOver = false;
+    gameWon = false;
+    resetGame();
+    startLevel2();
+});
+
+// GO TO HOME PAGE
+document.getElementById("homeBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("levelScreen").style.display = "none";
+    startScreen.style.display = "block";
+
+    document.querySelector(".navbar").style.display = "block";
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+});
+
+// GO TO LEVELS
+document.getElementById("levelsBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    startScreen.style.display = "block";
+    document.getElementById("levelScreen").style.display = "block";
+
+    document.querySelector(".navbar").style.display = "none";
+    document.querySelector(".hero").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+});
+
+// QUIT GAME
+document.getElementById("quitGameBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("levelScreen").style.display = "none";
+    startScreen.style.display = "block";
+
+    document.querySelector(".navbar").style.display = "block";
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+
+    alert("Thanks for playing PATROL HORROR!");
+});
+
+// HOME PAGE QUIT
+document.getElementById("homeQuitBtn").addEventListener("click", function() {
+    alert("Thanks for playing PATROL HORROR!");
+});// GO TO HOME PAGE
+document.getElementById("homeBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("levelScreen").style.display = "none";
+    startScreen.style.display = "block";
+
+    document.querySelector(".navbar").style.display = "block";
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+});
+
+// GO TO LEVELS
+document.getElementById("levelsBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    startScreen.style.display = "block";
+    document.getElementById("levelScreen").style.display = "block";
+
+    document.querySelector(".navbar").style.display = "none";
+    document.querySelector(".hero").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+});
+
+// QUIT GAME
+document.getElementById("quitGameBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("levelScreen").style.display = "none";
+    startScreen.style.display = "block";
+
+    document.querySelector(".navbar").style.display = "block";
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+
+    alert("Thanks for playing PATROL HORROR!");
+});
+
+// HOME PAGE QUIT
+document.getElementById("homeQuitBtn").addEventListener("click", function() {
+    alert("Thanks for playing PATROL HORROR!");
+});// GO TO HOME PAGE
+document.getElementById("homeBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("levelScreen").style.display = "none";
+    startScreen.style.display = "block";
+
+    document.querySelector(".navbar").style.display = "block";
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+});
+
+// GO TO LEVELS
+document.getElementById("levelsBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    startScreen.style.display = "block";
+    document.getElementById("levelScreen").style.display = "block";
+
+    document.querySelector(".navbar").style.display = "none";
+    document.querySelector(".hero").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+});
+
+// QUIT GAME
+document.getElementById("quitGameBtn").addEventListener("click", function() {
+    gameOver = true;
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("levelScreen").style.display = "none";
+    startScreen.style.display = "block";
+
+    document.querySelector(".navbar").style.display = "block";
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+
+    alert("Thanks for playing PATROL HORROR!");
+});
+
+// HOME PAGE QUIT
+document.getElementById("homeQuitBtn").addEventListener("click", function() {
+    alert("Thanks for playing PATROL HORROR!");
+});
